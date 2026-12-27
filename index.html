@@ -1,0 +1,555 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>lol062752. - Roblox UI Portfolio</title>
+  <style>
+    :root {
+      --bg: #0c0c0e;
+      --card: #141417;
+      --border: #26262b;
+      --text: #f4f4f6;
+      --muted: #9ca3af;
+      --green: #22c55e;
+      --amber: #eab308;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background-color: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+    }
+
+    .container { max-width: 1040px; margin: 0 auto; padding: 0 20px; }
+
+    nav {
+      border-bottom: 1px solid var(--border);
+      background: rgba(12, 12, 14, 0.94);
+      position: sticky; top: 0; z-index: 50;
+    }
+    .nav-inner { display: flex; justify-content: space-between; align-items: center; height: 60px; }
+    .brand { font-weight: 700; font-size: 1rem; display: flex; align-items: center; gap: 8px; }
+    .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--green); }
+    .nav-links { display: flex; align-items: center; gap: 18px; }
+    .nav-links a { color: var(--muted); text-decoration: none; font-size: 0.88rem; }
+    .nav-links a:hover { color: #fff; }
+
+    .btn {
+      background: #fff; color: #0c0c0e; border: none; padding: 8px 15px;
+      border-radius: 7px; font-weight: 600; font-size: 0.84rem; cursor: pointer;
+      font-family: inherit; display: inline-block; text-decoration: none; transition: 0.15s;
+    }
+    .btn:hover { background: #e5e7eb; }
+    .btn-locked {
+      background: #1c1c21; color: #d4d4d8; border: 1px solid #3f3f46;
+    }
+    .btn-locked:hover { background: #27272e; color: #fff; border-color: #71717a; }
+    .btn-outline { background: transparent; color: #fff; border: 1px solid var(--border); }
+    .btn-outline:hover { background: #1c1c21; }
+
+    header { padding: 52px 0 40px; border-bottom: 1px solid var(--border); }
+    h1 { font-size: 2.1rem; font-weight: 700; letter-spacing: -0.02em; margin-bottom: 10px; }
+    .bio { color: var(--muted); max-width: 620px; font-size: 0.95rem; margin-bottom: 20px; }
+    .hero-btns { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+    .lock-msg { font-size: 0.82rem; color: #a1a1aa; margin-top: 10px; display: block; }
+
+    main { padding: 40px 0; }
+    .sec-bar {
+      display: flex; justify-content: space-between; align-items: flex-end;
+      flex-wrap: wrap; gap: 14px; margin-bottom: 24px;
+    }
+    .sec-title { font-size: 1.2rem; font-weight: 700; margin-bottom: 4px; }
+    .sec-desc { color: var(--muted); font-size: 0.86rem; }
+
+    /* Filter Bar */
+    .filter-group {
+      display: inline-flex; background: var(--card); padding: 4px;
+      border-radius: 8px; border: 1px solid var(--border); gap: 3px;
+    }
+    .filter-btn {
+      background: transparent; color: var(--muted); border: none; padding: 6px 12px;
+      border-radius: 6px; font-size: 0.8rem; font-weight: 600; cursor: pointer; font-family: inherit;
+    }
+    .filter-btn:hover { color: #fff; }
+    .filter-btn.active { background: #27272e; color: #fff; }
+
+    .work-card {
+      background: var(--card); border: 1px solid var(--border); border-radius: 10px;
+      padding: 20px; margin-bottom: 26px;
+    }
+    .work-card.hidden { display: none; }
+    .work-head {
+      display: flex; justify-content: space-between; align-items: center;
+      flex-wrap: wrap; gap: 12px; margin-bottom: 14px;
+    }
+    .work-title { font-size: 1.08rem; font-weight: 700; }
+    .work-desc { color: var(--muted); font-size: 0.85rem; margin-top: 2px; }
+
+    .tabs {
+      display: inline-flex; background: var(--bg); padding: 3px;
+      border-radius: 7px; border: 1px solid var(--border); flex-wrap: wrap; gap: 2px;
+    }
+    .tab {
+      background: transparent; color: var(--muted); border: none; padding: 6px 11px;
+      border-radius: 5px; font-size: 0.8rem; font-weight: 600; cursor: pointer; font-family: inherit;
+    }
+    .tab:hover { color: #fff; }
+    .tab.active { background: #27272e; color: #fff; }
+
+    .img-box {
+      background: #070709; border: 1px solid var(--border); border-radius: 8px;
+      overflow: hidden; aspect-ratio: 16 / 9; display: flex; align-items: center;
+      justify-content: center; cursor: zoom-in; position: relative;
+    }
+    .img-box img { width: 100%; height: 100%; object-fit: contain; transition: opacity 0.15s; }
+    .zoom-tag {
+      position: absolute; bottom: 10px; right: 10px; background: rgba(12,12,14,0.85);
+      border: 1px solid var(--border); color: var(--muted); font-size: 0.74rem;
+      padding: 4px 9px; border-radius: 5px; pointer-events: none;
+    }
+
+    .work-meta {
+      display: flex; justify-content: space-between; flex-wrap: wrap; gap: 8px;
+      margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--border);
+      font-size: 0.8rem; color: var(--muted);
+    }
+
+    .grid-2 {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 20px; margin-top: 16px;
+    }
+    .panel {
+      background: var(--card); border: 1px solid var(--border);
+      border-radius: 10px; padding: 20px; transition: border-color 0.3s, box-shadow 0.3s;
+    }
+    .panel.highlight {
+      border-color: #fff;
+      box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.25);
+    }
+    .panel h3 { font-size: 1rem; font-weight: 700; margin-bottom: 10px; }
+    .panel p, .panel li { font-size: 0.85rem; color: var(--muted); }
+    .panel ul { padding-left: 18px; display: flex; flex-direction: column; gap: 8px; }
+
+    .terms-box {
+      max-height: 130px; overflow-y: auto; background: var(--bg);
+      border: 1px solid var(--border); border-radius: 7px; padding: 12px;
+      font-size: 0.82rem; color: var(--muted); margin: 12px 0 14px;
+    }
+    .terms-box p { margin-bottom: 8px; }
+
+    .check-row {
+      display: flex; align-items: center; gap: 8px; margin-bottom: 12px;
+      font-size: 0.83rem; color: var(--text); cursor: pointer; user-select: none;
+    }
+    .check-row input { width: 15px; height: 15px; accent-color: #22c55e; cursor: pointer; }
+
+    #lightbox {
+      display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.92);
+      z-index: 999; align-items: center; justify-content: center; padding: 20px; cursor: zoom-out;
+    }
+    #lightbox img { max-width: 95%; max-height: 92vh; border-radius: 6px; border: 1px solid var(--border); }
+
+    footer {
+      border-top: 1px solid var(--border); padding: 26px 0 40px;
+      color: var(--muted); font-size: 0.8rem; display: flex; justify-content: space-between;
+      flex-wrap: wrap; gap: 10px;
+    }
+  </style>
+</head>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>lol062752. - Roblox UI Portfolio</title>
+  <style>
+    :root {
+      --bg: #0c0c0e;
+      --card: #141417;
+      --border: #26262b;
+      --text: #f4f4f6;
+      --muted: #9ca3af;
+      --green: #22c55e;
+      --amber: #eab308;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background-color: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+    }
+
+    .container { max-width: 1040px; margin: 0 auto; padding: 0 20px; }
+
+    nav {
+      border-bottom: 1px solid var(--border);
+      background: rgba(12, 12, 14, 0.94);
+      position: sticky; top: 0; z-index: 50;
+    }
+    .nav-inner { display: flex; justify-content: space-between; align-items: center; height: 60px; }
+    .brand { font-weight: 700; font-size: 1rem; display: flex; align-items: center; gap: 8px; }
+    .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--green); }
+    .nav-links { display: flex; align-items: center; gap: 18px; }
+    .nav-links a { color: var(--muted); text-decoration: none; font-size: 0.88rem; }
+    .nav-links a:hover { color: #fff; }
+
+    .btn {
+      background: #fff; color: #0c0c0e; border: none; padding: 8px 15px;
+      border-radius: 7px; font-weight: 600; font-size: 0.84rem; cursor: pointer;
+      font-family: inherit; display: inline-block; text-decoration: none; transition: 0.15s;
+    }
+    .btn:hover { background: #e5e7eb; }
+    .btn-locked {
+      background: #1c1c21; color: #d4d4d8; border: 1px solid #3f3f46;
+    }
+    .btn-locked:hover { background: #27272e; color: #fff; border-color: #71717a; }
+    .btn-outline { background: transparent; color: #fff; border: 1px solid var(--border); }
+    .btn-outline:hover { background: #1c1c21; }
+
+    header { padding: 52px 0 40px; border-bottom: 1px solid var(--border); }
+    h1 { font-size: 2.1rem; font-weight: 700; letter-spacing: -0.02em; margin-bottom: 10px; }
+    .bio { color: var(--muted); max-width: 620px; font-size: 0.95rem; margin-bottom: 20px; }
+    .hero-btns { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+    .lock-msg { font-size: 0.82rem; color: #a1a1aa; margin-top: 10px; display: block; }
+
+    main { padding: 40px 0; }
+    .sec-bar {
+      display: flex; justify-content: space-between; align-items: flex-end;
+      flex-wrap: wrap; gap: 14px; margin-bottom: 24px;
+    }
+    .sec-title { font-size: 1.2rem; font-weight: 700; margin-bottom: 4px; }
+    .sec-desc { color: var(--muted); font-size: 0.86rem; }
+
+    /* Filter Bar */
+    .filter-group {
+      display: inline-flex; background: var(--card); padding: 4px;
+      border-radius: 8px; border: 1px solid var(--border); gap: 3px;
+    }
+    .filter-btn {
+      background: transparent; color: var(--muted); border: none; padding: 6px 12px;
+      border-radius: 6px; font-size: 0.8rem; font-weight: 600; cursor: pointer; font-family: inherit;
+    }
+    .filter-btn:hover { color: #fff; }
+    .filter-btn.active { background: #27272e; color: #fff; }
+
+    .work-card {
+      background: var(--card); border: 1px solid var(--border); border-radius: 10px;
+      padding: 20px; margin-bottom: 26px;
+    }
+    .work-card.hidden { display: none; }
+    .work-head {
+      display: flex; justify-content: space-between; align-items: center;
+      flex-wrap: wrap; gap: 12px; margin-bottom: 14px;
+    }
+    .work-title { font-size: 1.08rem; font-weight: 700; }
+    .work-desc { color: var(--muted); font-size: 0.85rem; margin-top: 2px; }
+
+    .tabs {
+      display: inline-flex; background: var(--bg); padding: 3px;
+      border-radius: 7px; border: 1px solid var(--border); flex-wrap: wrap; gap: 2px;
+    }
+    .tab {
+      background: transparent; color: var(--muted); border: none; padding: 6px 11px;
+      border-radius: 5px; font-size: 0.8rem; font-weight: 600; cursor: pointer; font-family: inherit;
+    }
+    .tab:hover { color: #fff; }
+    .tab.active { background: #27272e; color: #fff; }
+
+    .img-box {
+      background: #070709; border: 1px solid var(--border); border-radius: 8px;
+      overflow: hidden; aspect-ratio: 16 / 9; display: flex; align-items: center;
+      justify-content: center; cursor: zoom-in; position: relative;
+    }
+    .img-box img { width: 100%; height: 100%; object-fit: contain; transition: opacity 0.15s; }
+    .zoom-tag {
+      position: absolute; bottom: 10px; right: 10px; background: rgba(12,12,14,0.85);
+      border: 1px solid var(--border); color: var(--muted); font-size: 0.74rem;
+      padding: 4px 9px; border-radius: 5px; pointer-events: none;
+    }
+
+    .work-meta {
+      display: flex; justify-content: space-between; flex-wrap: wrap; gap: 8px;
+      margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--border);
+      font-size: 0.8rem; color: var(--muted);
+    }
+
+    .grid-2 {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 20px; margin-top: 16px;
+    }
+    .panel {
+      background: var(--card); border: 1px solid var(--border);
+      border-radius: 10px; padding: 20px; transition: border-color 0.3s, box-shadow 0.3s;
+    }
+    .panel.highlight {
+      border-color: #fff;
+      box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.25);
+    }
+    .panel h3 { font-size: 1rem; font-weight: 700; margin-bottom: 10px; }
+    .panel p, .panel li { font-size: 0.85rem; color: var(--muted); }
+    .panel ul { padding-left: 18px; display: flex; flex-direction: column; gap: 8px; }
+
+    .terms-box {
+      max-height: 130px; overflow-y: auto; background: var(--bg);
+      border: 1px solid var(--border); border-radius: 7px; padding: 12px;
+      font-size: 0.82rem; color: var(--muted); margin: 12px 0 14px;
+    }
+    .terms-box p { margin-bottom: 8px; }
+
+    .check-row {
+      display: flex; align-items: center; gap: 8px; margin-bottom: 12px;
+      font-size: 0.83rem; color: var(--text); cursor: pointer; user-select: none;
+    }
+    .check-row input { width: 15px; height: 15px; accent-color: #22c55e; cursor: pointer; }
+
+    #lightbox {
+      display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.92);
+      z-index: 999; align-items: center; justify-content: center; padding: 20px; cursor: zoom-out;
+    }
+    #lightbox img { max-width: 95%; max-height: 92vh; border-radius: 6px; border: 1px solid var(--border); }
+
+    footer {
+      border-top: 1px solid var(--border); padding: 26px 0 40px;
+      color: var(--muted); font-size: 0.8rem; display: flex; justify-content: space-between;
+      flex-wrap: wrap; gap: 10px;
+    }
+  </style>
+</head>
+<body>
+
+  <nav>
+    <div class="container nav-inner">
+      <div class="brand">
+        <span class="dot"></span> lol062752.
+      </div>
+      <div class="nav-links">
+        <a href="#work">Work</a>
+        <a href="#info">Workflow & Terms</a>
+        <button class="btn btn-locked" id="navCopyBtn" onclick="handleDiscordClick()">Discord Locked</button>
+      </div>
+    </div>
+  </nav>
+
+  <header class="container">
+    <h1>Roblox UI Designer</h1>
+    <p class="bio">
+      I build clean, responsive game interfaces directly inside Roblox Studio. 
+      Focused on readable layouts, proper cross-device scaling (PC, Mobile, Console), and organized Explorer hierarchies ready for scripters.
+    </p>
+    <div class="hero-btns">
+      <button class="btn btn-locked" id="mainCopyBtn" onclick="handleDiscordClick()">Discord Locked (Click to Accept Terms)</button>
+      <a href="#work" class="btn btn-outline">View Projects</a>
+    </div>
+    <span class="lock-msg" id="lockHint">Click the Discord button above to jump to the ownership terms and unlock contact details.</span>
+  </header>
+
+  <main class="container" id="work">
+    <div class="sec-bar">
+      <div>
+        <h2 class="sec-title">Projects</h2>
+        <p class="sec-desc">Switch device tabs to check cross-platform scaling or inspect the Studio Explorer hierarchy.</p>
+      </div>
+      <div class="filter-group">
+        <button class="filter-btn active" onclick="filterProjects(this, 'all')">All (3)</button>
+        <button class="filter-btn" onclick="filterProjects(this, 'system')">Full Systems (2)</button>
+        <button class="filter-btn" onclick="filterProjects(this, 'modal')">Modals (1)</button>
+      </div>
+    </div>
+
+    <article class="work-card" data-cat="system">
+      <div class="work-head">
+        <div>
+          <div class="work-title">Inventory & Item Preview System</div>
+          <div class="work-desc">Rarity color tiers, active slot highlight, search bar, and right-side item inspector.</div>
+        </div>
+        <div class="tabs">
+          <button class="tab active" onclick="setImg(this, 'img1', 'INVENTORY-UI-DESKTOP.png')">Desktop</button>
+          <button class="tab" onclick="setImg(this, 'img1', 'INVENTORY-UI-IP17PRO.png')">iPhone 17 Pro</button>
+          <button class="tab" onclick="setImg(this, 'img1', 'INVENTORY-UI-PS5.png')">PS5</button>
+          <button class="tab" onclick="setImg(this, 'img1', 'INVENTORY-UI-EXPLORER.png')">Explorer</button>
+        </div>
+      </div>
+      <div class="img-box" onclick="openZoom('img1')">
+        <img id="img1" src="INVENTORY-UI-DESKTOP.png" alt="Inventory UI" />
+        <div class="zoom-tag">Click to enlarge</div>
+      </div>
+      <div class="work-meta">
+        <span>Built with: Scale, UIAspectRatioConstraint, UIGridLayout, UIGradient</span>
+        <span>Source file: INVENTORY UI.rbxl</span>
+      </div>
+    </article>
+
+    <article class="work-card" data-cat="system">
+      <div class="work-head">
+        <div>
+          <div class="work-title">Gamepass & Currency Shop</div>
+          <div class="work-desc">Left category navigation, scrollable pass grid, Robux buttons, and currency HUD bar.</div>
+        </div>
+        <div class="tabs">
+          <button class="tab active" onclick="setImg(this, 'img2', 'STORE-UI-DESKTOP.png')">Desktop</button>
+          <button class="tab" onclick="setImg(this, 'img2', 'STORE-UI-IP17PRO.png')">iPhone 17 Pro</button>
+          <button class="tab" onclick="setImg(this, 'img2', 'STORE-UI-PS5.png')">PS5</button>
+          <button class="tab" onclick="setImg(this, 'img2', 'STORE-UI-EXPLORER.png')">Explorer</button>
+        </div>
+      </div>
+      <div class="img-box" onclick="openZoom('img2')">
+        <img id="img2" src="STORE-UI-DESKTOP.png" alt="Store UI" />
+        <div class="zoom-tag">Click to enlarge</div>
+      </div>
+      <div class="work-meta">
+        <span>Built with: Scale, UIListLayout, UIGridLayout, Console Selectable</span>
+        <span>Source file: STORE UI.rbxl</span>
+      </div>
+    </article>
+
+    <article class="work-card" data-cat="modal">
+      <div class="work-head">
+        <div>
+          <div class="work-title">Purchase Confirmation Modal</div>
+          <div class="work-desc">Simple confirmation prompt separating primary purchase and cancel buttons.</div>
+        </div>
+        <div class="tabs">
+          <button class="tab active" onclick="setImg(this, 'img3', 'CONFIRM-UI-DESKTOP.png')">Desktop</button>
+          <button class="tab" onclick="setImg(this, 'img3', 'CONFIRM-UI-EXPLORER.png')">Explorer</button>
+        </div>
+      </div>
+      <div class="img-box" onclick="openZoom('img3')">
+        <img id="img3" src="CONFIRM-UI-DESKTOP.png" alt="Confirm UI" />
+        <div class="zoom-tag">Click to enlarge</div>
+      </div>
+      <div class="work-meta">
+        <span>Built with: Scale, UIAspectRatioConstraint, UIStroke</span>
+        <span>Source file: CONFIRM_UI.rbxl</span>
+      </div>
+    </article>
+
+    <section id="info" class="grid-2">
+      <div class="panel">
+        <h3>Workflow & Technical Details</h3>
+        <ul>
+          <li><strong>Cross-device scaling:</strong> Every interface uses Scale and UIAspectRatioConstraint so layouts stay proportional on phones and console TVs.</li>
+          <li><strong>Clean Explorer:</strong> Interactive buttons, slots, and panels are clearly named for fast scripting integration.</li>
+          <li><strong>Native Studio builds:</strong> Made directly in Roblox Studio using native UI objects for crisp edges and fast loading.</li>
+          <li><strong>Source verification:</strong> All local .rbxl files are archived and ready for live screen-share checks.</li>
+        </ul>
+      </div>
+
+      <div class="panel" id="termsPanel">
+        <h3>Ownership & Terms</h3>
+        <div class="terms-box">
+          <p><strong>1. Original Work:</strong> All UI designs shown here were created from scratch by me in Roblox Studio. Original local source files (.rbxl) are stored on my drive and available for live screen-share verification upon request.</p>
+          <p><strong>2. Usage Rights:</strong> Do not copy, trace, or reuse these interfaces without permission. Full commercial rights to custom assets made for a studio transfer once we agree on terms.</p>
+          <p><strong>3. Scope of Work:</strong> Focused strictly on visual UI/UX layout, scaling, and Explorer organization inside Roblox Studio.</p>
+        </div>
+        <label class="check-row">
+          <input type="checkbox" id="termsCheck" />
+          <span>I confirm that all showcased UI assets belong to lol062752.</span>
+        </label>
+        <button class="btn" id="agreeBtn" onclick="unlockDiscord()" style="width:100%;">I Agree & Unlock Discord</button>
+      </div>
+    </section>
+  </main>
+
+  <footer class="container">
+    <span>lol062752. - Roblox UI Portfolio</span>
+    <span>Open for studio roles & commissions</span>
+  </footer>
+
+  <div id="lightbox" onclick="this.style.display='none'">
+    <img id="zoom-img" src="" alt="Fullscreen" />
+  </div>
+
+  <script>
+    let isUnlocked = false;
+
+    function filterProjects(btn, cat) {
+      document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      document.querySelectorAll('.work-card').forEach(card => {
+        if (cat === 'all' || card.dataset.cat === cat) {
+          card.classList.remove('hidden');
+        } else {
+          card.classList.add('hidden');
+        }
+      });
+    }
+
+    function setImg(btn, id, src) {
+      btn.parentElement.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+      btn.classList.add('active');
+      const el = document.getElementById(id);
+      el.style.opacity = '0.3';
+      setTimeout(() => { el.src = src; el.style.opacity = '1'; }, 120);
+    }
+
+    function openZoom(id) {
+      document.getElementById('zoom-img').src = document.getElementById(id).src;
+      document.getElementById('lightbox').style.display = 'flex';
+    }
+
+    function handleDiscordClick() {
+      if (!isUnlocked) {
+        const panel = document.getElementById('termsPanel');
+        panel.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        panel.classList.add('highlight');
+        setTimeout(() => panel.classList.remove('highlight'), 1800);
+        return;
+      }
+      navigator.clipboard.writeText('lol062752.');
+      const mainBtn = document.getElementById('mainCopyBtn');
+      mainBtn.textContent = 'Copied: lol062752.';
+      mainBtn.style.background = '#22c55e';
+      mainBtn.style.color = '#fff';
+      setTimeout(() => {
+        mainBtn.textContent = 'Copy Discord: lol062752.';
+        mainBtn.style.background = '#fff';
+        mainBtn.style.color = '#0c0c0e';
+      }, 2000);
+    }
+
+        function unlockDiscord() {
+      const check = document.getElementById('termsCheck');
+      const labelSpan = check.nextElementSibling;
+      
+      if (!check.checked) {
+        labelSpan.style.color = '#ef4444';
+        labelSpan.textContent = 'Please check this box first to confirm ownership.';
+        
+        setTimeout(() => {
+          labelSpan.style.color = '';
+          labelSpan.textContent = 'I confirm that all showcased UI assets belong to lol062752.';
+        }, 2500);
+        return;
+      }
+
+      isUnlocked = true;
+      navigator.clipboard.writeText('lol062752.');
+
+      const agreeBtn = document.getElementById('agreeBtn');
+      agreeBtn.textContent = 'Accepted - Discord Copied (lol062752.)';
+      agreeBtn.style.background = '#22c55e';
+      agreeBtn.style.color = '#fff';
+
+      const mainBtn = document.getElementById('mainCopyBtn');
+      mainBtn.classList.remove('btn-locked');
+      mainBtn.textContent = 'Copy Discord: lol062752.';
+
+      const navBtn = document.getElementById('navCopyBtn');
+      navBtn.classList.remove('btn-locked');
+      navBtn.textContent = 'Copy Discord';
+
+      const hint = document.getElementById('lockHint');
+      hint.textContent = 'Terms accepted. Discord handle (lol062752.) copied to clipboard.';
+      hint.style.color = '#22c55e';
+    }
+
+  </script>
+</body>
+</html>
